@@ -8,6 +8,7 @@ from photoalbum.utils.models import (
     Config,
     DateTimeFormatString,
     DateTimeType,
+    ImageType,
     Photo,
 )
 
@@ -58,14 +59,17 @@ def photo_generator(
     strftime: str = DateTimeFormatString.iso_timestamp.value,
     prefix: str = "",
     suffix: str = "",
+    image_type: ImageType = ImageType.png,
 ) -> Photo:
     """
-    Generate a PNG file and return the `Photo` object of it
+    Generate an image file and return the `Photo` object of it
     """
     d = Path.joinpath(
         dir, str(dt.year).zfill(4), str(dt.month).zfill(2), str(dt.day).zfill(2)
     )
-    f = Path.joinpath(d, str(prefix + dt.strftime(strftime) + suffix + ".png"))
+    f = Path.joinpath(
+        d, str(prefix + dt.strftime(strftime) + suffix + "." + image_type)
+    )
 
     try:
         d.mkdir(parents=True, exist_ok=True)

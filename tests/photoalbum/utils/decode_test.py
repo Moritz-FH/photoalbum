@@ -6,15 +6,12 @@ from pytest import mark
 
 from photoalbum.utils.decode import Decode
 from photoalbum.utils.models import DateTimeFormatString, DateTimeType
-from tests.marker import (
-    iso_timestamp,
-    move_files,
-    use_dst,
-)
+from tests.marker import iso_timestamp, move_files, png, use_dst
 
 
 @move_files
 @use_dst
+@png
 @mark.parametrize(
     ["datetime_type", "strftime"],
     [
@@ -89,6 +86,7 @@ class TestDecode:
 @move_files
 @use_dst
 @iso_timestamp
+@png
 def test_timezones_fail(photo_mock):
     """
     Check if a incorrect timezone changes to "UTC"

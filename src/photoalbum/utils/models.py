@@ -15,6 +15,8 @@ class BaseStrEnum(StrEnum):
 class ImageType(BaseStrEnum):
     png = "png"
     jpeg = "jpeg"
+    jpg = "jpg"
+    mp4 = "mp4"
 
 
 class ConfigFileFormat(BaseStrEnum):
