@@ -3,7 +3,7 @@ from dataclasses import replace
 from photoalbum.utils.files import Files
 from photoalbum.utils.models import Config, DateTimeFormatString, Photo
 from photoalbum.utils.rename import Rename
-from tests.marker import copy_files, move_files, use_dst, use_output
+from tests.marker import copy_files, move_files, png, use_dst, use_output
 
 
 @move_files
@@ -21,6 +21,7 @@ class TestRenameMove:
         assert str(photo.org_file.resolve()) in content
 
     @use_dst
+    @png
     def test_safe_rename_file_move_dst_pass(
         self, photos_decode_mock, config_mock
     ):
@@ -41,6 +42,7 @@ class TestRenameMove:
         assert len(src_photos + dst_photos) == len(new_dst_photos)
 
     @use_output
+    @png
     def test_safe_rename_file_move_output_pass(
         self, photos_decode_mock, config_mock
     ):
@@ -79,6 +81,7 @@ class TestRenameCopy:
         assert str(photo.org_file.resolve()) in content
 
     @use_dst
+    @png
     def test_safe_rename_file_copy_dst_pass(
         self, photos_decode_mock, config_mock
     ):
@@ -102,6 +105,7 @@ class TestRenameCopy:
         assert len(src_photos) == len(new_src_photos)
 
     @use_output
+    @png
     def test_safe_rename_file_copy_output_pass(
         self, photos_decode_mock, config_mock
     ):
@@ -130,6 +134,7 @@ class TestRenameCopy:
 
 @use_dst
 @copy_files
+@png
 def test_safe_rename_file_dry_run(photos_decode_mock, config_mock):
     config = replace(config_mock, dry_run=True)
     src_photos, dst_photos = photos_decode_mock

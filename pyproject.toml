@@ -34,3 +34,4 @@ fixable = ["ALL"]
 quote-style = "double"
 docstring-code-format = true
 docstring-code-line-length = "dynamic"
+line-ending = "auto"

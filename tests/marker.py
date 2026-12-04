@@ -1,6 +1,10 @@
 from pytest import mark
 
-from photoalbum.utils.models import DateTimeFormatString, DateTimeType
+from photoalbum.utils.models import (
+    DateTimeFormatString,
+    DateTimeType,
+    ImageType,
+)
 
 not_implemented = mark.skip(reason="Test not implemented")
 
@@ -26,6 +30,11 @@ config_default = mark.parametrize(
     [[True, True]],
     ids=["config_default"],
 )
+
+png = mark.parametrize("image_type", [ImageType.png], ids=["png"])
+jpeg = mark.parametrize("image_type", [ImageType.jpeg], ids=["jpeg"])
+jpg = mark.parametrize("image_type", [ImageType.jpg], ids=["jpg"])
+mp4 = mark.parametrize("image_type", [ImageType.mp4], ids=["mp4"])
 
 copy_files = mark.parametrize("copy_files", [True], ids=["copy_files"])
 

@@ -10,6 +10,7 @@ from photoalbum.utils.models import (
     Config,
     ConfigFileFormat,
     DateTimeType,
+    ImageType,
     Photo,
 )
 from tests.utils import datetime_generator, photo_generator
@@ -75,11 +76,12 @@ def directory_mock(tmp_path) -> Path:
 
 @fixture
 def photo_mock(
-    config_mock,
+    config_mock: Config,
     datetime_type: DateTimeType,
     strftime: str,
     prefix: str,
     suffix: str,
+    image_type: ImageType,
 ) -> Photo:
     """
     Create `Photo` mock
@@ -90,11 +92,12 @@ def photo_mock(
         strftime=strftime,
         prefix=prefix,
         suffix=suffix,
+        image_type=image_type,
     )
 
 
 @fixture
-def decode_mock(config_mock, photo_mock) -> Photo:
+def decode_mock(config_mock: Config, photo_mock: Photo) -> Photo:
     """
     Decode mock object
     """
@@ -102,7 +105,9 @@ def decode_mock(config_mock, photo_mock) -> Photo:
 
 
 @fixture
-def photos_mock(config_mock) -> tuple[list[Photo], list[Photo]]:
+def photos_mock(
+    config_mock: Config, image_type: ImageType
+) -> tuple[list[Photo], list[Photo]]:
     """
     Create multiple fake `Photo` object in the `src` and `dst` directory
     """
@@ -121,6 +126,7 @@ def photos_mock(config_mock) -> tuple[list[Photo], list[Photo]]:
                     suffix=str(
                         "_" + str(i).zfill(config_mock.suffix_numbering_length)
                     ),
+                    image_type=image_type,
                 )
             )
 
@@ -132,6 +138,7 @@ def photos_mock(config_mock) -> tuple[list[Photo], list[Photo]]:
                     suffix=str(
                         "_" + str(i).zfill(config_mock.suffix_numbering_length)
                     ),
+                    image_type=image_type,
                 )
             )
 

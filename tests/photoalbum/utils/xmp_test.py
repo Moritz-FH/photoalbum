@@ -1,11 +1,12 @@
 from pathlib import Path
 
 from photoalbum.utils.xmp import create_xmp_file
-from tests.marker import move_files, use_dst
+from tests.marker import move_files, png, use_dst
 
 
 @move_files
 @use_dst
+@png
 def test_create_xmp_file_pass(photos_mock, config_mock):
     _, dst_photos = photos_mock
 
