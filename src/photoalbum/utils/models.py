@@ -41,6 +41,8 @@ class DateTimeFormatName(BaseStrEnum):
     iso_date = "iso_date"
     iso_timestamp = "iso_timestamp"
     iso_derived_timestamp = "iso_derived_timestamp"
+    iso_hyphen_timestamp = "iso_hyphen_timestamp"
+    dot_separated_timestamp = "dot_separated_timestamp"
 
 
 class DateTimeFormatString(BaseStrEnum):
@@ -50,6 +52,8 @@ class DateTimeFormatString(BaseStrEnum):
     iso_date = "%Y-%m-%d"
     iso_timestamp = "%Y-%m-%d_%H-%M-%S"
     iso_derived_timestamp = "%Y-%m-%d_%H%M%S"
+    iso_hyphen_timestamp = "%Y-%m-%d-%H-%M-%S"
+    dot_separated_timestamp = "%Y.%m.%d - %H.%M.%S"
 
 
 class DateTimeFormatPattern(BaseStrEnum):
@@ -59,6 +63,8 @@ class DateTimeFormatPattern(BaseStrEnum):
     iso_date = r"\d{4}-\d{2}-\d{2}"
     iso_timestamp = r"\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}"
     iso_derived_timestamp = r"\d{4}-\d{2}-\d{2}_\d{6}"
+    iso_hyphen_timestamp = r"\d{4}-\d{1,2}-\d{1,2}-\d{1,2}-\d{1,2}-\d{1,2}"
+    dot_separated_timestamp = r"\d{4}\.\d{2}\.\d{2} - \d{2}\.\d{2}\.\d{2}"
 
 
 @dataclass
