@@ -35,11 +35,15 @@ test *ARGS:
 uv-build:
     @uv build
 
-
 # Build the docker image
 [group("development")]
 docker-build TAG="latest":
     @docker build . --no-cache --tag photoalbum:{{ TAG }}
+
+# Run the github action locally (using act)
+[group("development")]
+action *args:
+    @act --platform ubuntu-latest=node:20 --artifact-server-path /tmp/act-artifacts {{ args }}
 
 # Create mock image files for manual testing
 [group("development")]
