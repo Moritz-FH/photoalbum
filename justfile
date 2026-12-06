@@ -20,6 +20,12 @@ cli *ARGS:
 formats:
     @uv run photoalbum formats
 
+# Push tag to GitHub
+[group("production")]
+tag TAG:
+    @git tag {{ TAG }}
+    @git push origin {{ TAG }}
+
 # Lint the files
 [group("development")]
 lint:
@@ -35,11 +41,15 @@ test *ARGS:
 uv-build:
     @uv build
 
-
 # Build the docker image
 [group("development")]
 docker-build TAG="latest":
     @docker build . --no-cache --tag photoalbum:{{ TAG }}
+
+# Run the github action locally (using act)
+[group("development")]
+action *args:
+    @act --platform ubuntu-latest=node:20 --artifact-server-path /tmp/act-artifacts {{ args }}
 
 # Create mock image files for manual testing
 [group("development")]
@@ -64,7 +74,7 @@ _photo_tree:
 
     def dt_gen() -> datetime:
         return datetime(
-            year=randint(MINYEAR, MAXYEAR),
+            year=randint(MINYEAR, datetime.now().year - 1),
             month=randint(1, 12),
             day=randint(1, 28),
             hour=randint(0, 23),
@@ -83,7 +93,7 @@ _photo_tree:
 
     root_dir.mkdir(**mkdir)
 
-    for d in "src", "dst", "output", "config":
+    for d in "src", "dst", "output", ".config":
         Path.joinpath(root_dir, d).mkdir(**mkdir)
 
     for i in range(1, 4):
@@ -125,3 +135,13 @@ _photo_tree:
             dst_p.touch()
             with dst_p.open("w") as f:
                 f.writelines([str(dst_p.resolve())])
+
+    for j in range(1, randint(2, 15)):
+        p = Path.joinpath(
+            root_dir,
+            "src",
+            "foobar" + "_" + str(j).zfill(5) + ".png"
+        )
+        p.touch()
+        with p.open("w") as f:
+            f.writelines([str(p.resolve())])

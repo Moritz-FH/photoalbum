@@ -39,14 +39,24 @@ from tests.marker import iso_timestamp, move_files, png, use_dst
             DateTimeType.timestamp,
             DateTimeFormatString.iso_derived_timestamp,
         ],
+        [
+            DateTimeType.timestamp,
+            DateTimeFormatString.iso_hyphen_timestamp,
+        ],
+        [
+            DateTimeType.timestamp,
+            DateTimeFormatString.dot_separated_timestamp,
+        ],
     ],
     ids=[
         "compact_date",
         "compact_timestamp",
-        "compact_hypenated_timestamp",
+        "compact_hyphenated_timestamp",
         "iso_date",
         "iso_timestamp",
         "iso_derived_timestamp",
+        "iso_hyphen_timestamp",
+        "dot_separated_timestamp",
     ],
 )
 class TestDecode:

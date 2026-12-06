@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -187,12 +187,11 @@ def run(
     config.config_directory.mkdir(parents=True, exist_ok=True)
     logger.add(config.config_directory / "photoalbum.log", level="DEBUG")
 
-    now = datetime.now(ZoneInfo(config.timezone)).strftime(
-        DateTimeFormatString.iso_timestamp
-    )
+    now = datetime.now(ZoneInfo(config.timezone))
+    now_str = now.strftime(DateTimeFormatString.iso_timestamp)
 
     result_dict = {
-        "time": now,
+        "time": now_str,
         "dry_run": config.dry_run,
         "passed": [],
         "failed": [],
@@ -200,7 +199,7 @@ def run(
 
     result_file = Path.joinpath(
         config.config_directory,
-        "results_" + now + "." + config.result_format,
+        "results_" + now_str + "." + config.result_format,
     )
 
     console = Console()
@@ -213,7 +212,21 @@ def run(
         for src_p in src_photos:
             status.update(f"[bold]Process [yellow]{src_p.org_file.stem}[/]")
 
-            result_rename = Rename(src_p, config).safe_rename_file
+            # Make sure to not copy/move photos where the datetime could not be
+            # decoded and therefore will return a datetime from the current
+            # time. If the datetime is between +-1 hour from now, do not process
+            # them and add them to the fail list.
+            now_min = now - timedelta(hours=1)
+            now_max = now + timedelta(hours=1)
+
+            if (
+                now_min
+                < src_p.datetime.astimezone(tz=ZoneInfo(config.timezone))
+                < now_max
+            ):
+                result_rename = False
+            else:
+                result_rename = Rename(src_p, config).safe_rename_file
 
             proc = "Copied" if config.copy_files else "Moved"
 
@@ -236,7 +249,7 @@ def run(
                 }
             )
 
-            if config.create_xmp_sidecar:
+            if config.create_xmp_sidecar and result_rename:
                 result_xmp = create_xmp_file(src_p, config.dry_run)
 
                 sym = (

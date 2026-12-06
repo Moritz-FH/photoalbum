@@ -4,7 +4,11 @@ from zoneinfo import ZoneInfo, available_timezones
 
 from loguru import logger
 
-from photoalbum.utils.models import DateTimeFormatPattern, Photo
+from photoalbum.utils.models import (
+    DateTimeFormatPattern,
+    DateTimeFormatString,
+    Photo,
+)
 
 
 class Decode:
@@ -63,7 +67,7 @@ class Decode:
             tzinfo=self.timezone,
         )
 
-    def __compact_hypenated_timestamp(self) -> None:
+    def __compact_hyphenated_timestamp(self) -> None:
         """
         YYYYMMDD_HHMMSS
         """
@@ -149,6 +153,38 @@ class Decode:
             tzinfo=self.timezone,
         )
 
+    def __iso_hyphen_timestamp(self) -> None:
+        """
+        YYYY-m-d-H-M-S
+        """
+        logger.debug("Found ISO hyphen Timestamp: {}", self.file_name)
+
+        dt_pattern = re.findall(
+            DateTimeFormatPattern.iso_hyphen_timestamp, self.file_name
+        )[0]
+
+        self.photo.datetime = datetime.strptime(
+            dt_pattern, DateTimeFormatString.iso_hyphen_timestamp
+        ).replace(tzinfo=self.timezone)
+
+    def __dot_separated_timestamp(self) -> None:
+        """
+        YYYY.m.d - H.M.S
+        """
+        logger.debug("Found Dot Separated Timestamp: {}", self.file_name)
+
+        dt_pattern = re.findall(
+            DateTimeFormatPattern.dot_separated_timestamp, self.file_name
+        )[0]
+        logger.critical(dt_pattern)
+        self.photo.datetime = (
+            datetime.strptime(
+                dt_pattern, DateTimeFormatString.dot_separated_timestamp
+            )
+            .replace(microsecond=0)
+            .replace(tzinfo=self.timezone)
+        )
+
     def decode(self) -> Photo:
         """
         Decode the filename
@@ -165,12 +201,18 @@ class Decode:
                     DateTimeFormatPattern.compact_hyphenated_timestamp,
                     self.file_name,
                 ):
-                    self.__compact_hypenated_timestamp()
+                    self.__compact_hyphenated_timestamp()
 
                 else:
                     self.__compact_date()
 
-            if re.search(DateTimeFormatPattern.iso_date, self.file_name):
+            elif re.search(
+                DateTimeFormatPattern.iso_hyphen_timestamp,
+                self.file_name,
+            ):
+                self.__iso_hyphen_timestamp()
+
+            elif re.search(DateTimeFormatPattern.iso_date, self.file_name):
                 if re.search(
                     DateTimeFormatPattern.iso_timestamp, self.file_name
                 ):
@@ -185,12 +227,23 @@ class Decode:
                 else:
                     self.__iso_date()
 
+            elif re.search(
+                DateTimeFormatPattern.dot_separated_timestamp, self.file_name
+            ):
+                self.__dot_separated_timestamp()
+
+            else:
+                logger.error(
+                    "Unable to find supported datetime format from '{}'",
+                    self.photo.org_file.resolve(),
+                )
+
         except ValueError:
             logger.error(
                 "Unable to decode the file '{}'", self.photo.org_file.resolve()
             )
 
-        logger.debug(
+        logger.info(
             "Decoded photo '{}'",
             self.photo,
         )
