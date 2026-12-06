@@ -20,6 +20,12 @@ cli *ARGS:
 formats:
     @uv run photoalbum formats
 
+# Push tag to GitHub
+[group("production")]
+tag TAG:
+    @git tag {{ TAG }}
+    @git push origin {{ TAG }}
+
 # Lint the files
 [group("development")]
 lint:

@@ -1,6 +1,6 @@
 [project]
 name = "Photoalbum"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tool for organizing photos with their timestamp"
 authors = [{ name = "Moritz-FH"}]
 requires-python = ">=3.14"
