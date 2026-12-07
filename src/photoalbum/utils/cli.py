@@ -210,7 +210,7 @@ def run(
         )
 
         for src_p in src_photos:
-            status.update(f"[bold]Process [yellow]{src_p.org_file.stem}[/]")
+            status.update(f"[bold]Process [yellow]{src_p.org_file.name}[/]")
 
             # Make sure to not copy/move photos where the datetime could not be
             # decoded and therefore will return a datetime from the current
