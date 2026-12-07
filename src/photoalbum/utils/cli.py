@@ -259,12 +259,24 @@ def run(
             else:
                 result_rename = Rename(src_p, config).safe_rename_file
 
+            # If not dry run and the renaming process failed, copy the file
+            # into a dedicated failed folder in the output folder
+            if not result_rename and not config.dry_run:
+                failed_dir = Path.joinpath(
+                    config.output_directory, "0000_failed"
+                )
+                failed_dir.mkdir(parents=True, exist_ok=True)
+
+                failed_file = Path.joinpath(failed_dir, src_p.org_file.name)
+
+                src_p.org_file.copy(failed_file)
+
             proc = "Copied" if config.copy_files else "Moved"
 
             sym = (
-                "[bold green]:heavy_check_mark:[/]"
+                "[green]:heavy_check_mark:[/]"
                 if result_rename
-                else "[bold red]:cross_mark:[/]"
+                else "[red]:cross_mark:[/]"
             )
 
             console.log(
@@ -284,9 +296,9 @@ def run(
                 result_xmp = create_xmp_file(src_p, config.dry_run)
 
                 sym = (
-                    "[bold green]:heavy_check_mark:[/]"
+                    "[green]:heavy_check_mark:[/]"
                     if result_xmp
-                    else "[bold red]:cross_mark:[/]"
+                    else "[red]:cross_mark:[/]"
                 )
 
                 console.log(
