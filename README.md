@@ -40,24 +40,16 @@ uv run photoalbum run -i config.yaml --move
 
 #### Container
 
-I also included a `Dockerfile` that can be used to create a docker image with
-the tool. This adds another layer of security to it.
-
 By running the client with the `./src` and `./dst` directory mounted as
 **read-only** into the container, it is impossible, that your images will be
 corrupted (if something went wrong).
 
-1. Build the docker image
-   ```
-   docker build . --no-cache --tag photoalbum:latest
-   ```
-2. Run the container
-   Create a docker compose file
+1. Create a docker compose file
 
    ```yaml
    services:
      photoalbum:
-       image: photoalbum:latest
+       image: ghcr.io/moritz-fh/photoalbum:latest
        volumes:
          # Mount your folders
          - /tmp/photoalbum/src:/app/src:ro
@@ -66,10 +58,10 @@ corrupted (if something went wrong).
          - /tmp/photoalbum/config:/app/.config
    ```
 
-   Run the client
+2. Run the client
 
    ```shell
-   docker compose run --rm photoalbum:latest run
+   docker compose run --rm photoalbum run
    ```
 
 ### Configuration
