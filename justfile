@@ -43,7 +43,7 @@ uv-build:
 
 # Build the docker image
 [group("development")]
-docker-build TAG="latest":
+docker-build TAG="dev":
     @docker build . --no-cache --tag photoalbum:{{ TAG }}
 
 # Run the github action locally (using act)

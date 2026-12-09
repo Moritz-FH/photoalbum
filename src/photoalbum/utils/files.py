@@ -31,7 +31,8 @@ class Files:
                     f
                     for f in self.directory.rglob("**/*")
                     if f.is_file()
-                    and f.suffix in ["." + member for member in ImageType]
+                    and f.suffix.lower()
+                    in ["." + member for member in ImageType]
                 ]
 
             except OSError as e:
@@ -68,7 +69,7 @@ class Files:
                 datetime=datetime.now(),
             )
 
-            new_photo = Decode(photo, timezone).decode()
+            new_photo = Decode(photo, timezone).decode_file_name()
 
             photos.append(new_photo)
 

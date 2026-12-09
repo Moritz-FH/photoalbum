@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -164,6 +164,33 @@ def run(
     """
     Sort images, by there timestamp.
     """
+
+    def __count_images(
+        dict: dict,
+        config: Config,
+        status: Console.status,
+        count_time: Literal["start", "end"],
+    ) -> dict:
+        """
+        Count the images in all directories for statistical output
+        """
+
+        status.update(
+            f"[bold]Count photos in '{config.src_directory}', '{config.dst_directory}' and '{config.output_directory}'[/]"
+        )
+
+        dict["img_count_src_" + count_time] = len(
+            Files(config.src_directory).list_files
+        )
+        result_dict["img_count_dst_" + count_time] = len(
+            Files(config.dst_directory).list_files
+        )
+        result_dict["img_count_output_" + count_time] = len(
+            Files(config.output_directory).list_files
+        )
+
+        return dict
+
     # Remove logger
     logger.remove()
 
@@ -205,12 +232,16 @@ def run(
     console = Console()
 
     with console.status("[bold]Processing Photos...[/]") as status:
+        result_dict = __count_images(
+            dict=result_dict, config=config, status=status, count_time="start"
+        )
+
         src_photos = Files(config.src_directory).list_decoded_photos(
             config.timezone
         )
 
         for src_p in src_photos:
-            status.update(f"[bold]Process [yellow]{src_p.org_file.stem}[/]")
+            status.update(f"[bold]Process [yellow]{src_p.org_file.name}[/]")
 
             # Make sure to not copy/move photos where the datetime could not be
             # decoded and therefore will return a datetime from the current
@@ -228,12 +259,24 @@ def run(
             else:
                 result_rename = Rename(src_p, config).safe_rename_file
 
+            # If not dry run and the renaming process failed, copy the file
+            # into a dedicated failed folder in the output folder
+            if not result_rename and not config.dry_run:
+                failed_dir = Path.joinpath(
+                    config.output_directory, "0000_failed"
+                )
+                failed_dir.mkdir(parents=True, exist_ok=True)
+
+                failed_file = Path.joinpath(failed_dir, src_p.org_file.name)
+
+                src_p.org_file.copy(failed_file)
+
             proc = "Copied" if config.copy_files else "Moved"
 
             sym = (
-                "[bold green]:heavy_check_mark:[/]"
+                "[green]:heavy_check_mark:[/]"
                 if result_rename
-                else "[bold red]:cross_mark:[/]"
+                else "[red]:cross_mark:[/]"
             )
 
             console.log(
@@ -253,9 +296,9 @@ def run(
                 result_xmp = create_xmp_file(src_p, config.dry_run)
 
                 sym = (
-                    "[bold green]:heavy_check_mark:[/]"
+                    "[green]:heavy_check_mark:[/]"
                     if result_xmp
-                    else "[bold red]:cross_mark:[/]"
+                    else "[red]:cross_mark:[/]"
                 )
 
                 console.log(
@@ -265,6 +308,10 @@ def run(
                 key = "passed" if result_xmp else "failed"
 
                 result_dict[key].append(f"{src_p.new_file}.xmp")
+
+        result_dict = __count_images(
+            dict=result_dict, config=config, status=status, count_time="end"
+        )
 
         status.update(f"[bold]Create result file [yellow]{result_file.name}[/]")
 
