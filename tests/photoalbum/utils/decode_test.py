@@ -86,7 +86,7 @@ class TestDecode:
 
             new_photo = Decode(
                 photo=changed_photo_mock, timezone=config_mock.timezone
-            ).decode()
+            ).decode_file_name()
 
             assert photo_mock.datetime == new_photo.datetime
             assert photo_mock.org_file == new_photo.org_file

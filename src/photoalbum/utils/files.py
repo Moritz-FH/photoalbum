@@ -69,7 +69,7 @@ class Files:
                 datetime=datetime.now(),
             )
 
-            new_photo = Decode(photo, timezone).decode()
+            new_photo = Decode(photo, timezone).decode_file_name()
 
             photos.append(new_photo)
 

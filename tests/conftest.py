@@ -17,14 +17,6 @@ from tests.utils import datetime_generator, photo_generator
 
 
 @fixture
-def config_kwargs(config_kwargs):
-    """
-    Default values for the config cli flags
-    """
-    return config_kwargs
-
-
-@fixture
 def config_file_mock(
     tmp_path, config_kwargs, config_file_format: ConfigFileFormat
 ):
@@ -96,12 +88,14 @@ def photo_mock(
     )
 
 
-@fixture
+@fixture(autouse=False)
 def decode_mock(config_mock: Config, photo_mock: Photo) -> Photo:
     """
     Decode mock object
     """
-    return Decode(photo=photo_mock, timezone=config_mock.timezone).decode()
+    return Decode(
+        photo=photo_mock, timezone=config_mock.timezone
+    ).decode_file_name()
 
 
 @fixture
@@ -155,7 +149,7 @@ def photos_decode_mock(
 
     for p in src_photos:
         src_decode.append(
-            Decode(photo=p, timezone=config_mock.timezone).decode()
+            Decode(photo=p, timezone=config_mock.timezone).decode_file_name()
         )
 
     return src_decode, dst_photos
