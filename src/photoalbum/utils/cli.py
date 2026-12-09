@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -164,6 +164,33 @@ def run(
     """
     Sort images, by there timestamp.
     """
+
+    def __count_images(
+        dict: dict,
+        config: Config,
+        status: Console.status,
+        count_time: Literal["start", "end"],
+    ) -> dict:
+        """
+        Count the images in all directories for statistical output
+        """
+
+        status.update(
+            f"[bold]Count photos in '{config.src_directory}', '{config.dst_directory}' and '{config.output_directory}'[/]"
+        )
+
+        dict["img_count_src_" + count_time] = len(
+            Files(config.src_directory).list_files
+        )
+        result_dict["img_count_dst_" + count_time] = len(
+            Files(config.dst_directory).list_files
+        )
+        result_dict["img_count_output_" + count_time] = len(
+            Files(config.output_directory).list_files
+        )
+
+        return dict
+
     # Remove logger
     logger.remove()
 
@@ -205,6 +232,10 @@ def run(
     console = Console()
 
     with console.status("[bold]Processing Photos...[/]") as status:
+        result_dict = __count_images(
+            dict=result_dict, config=config, status=status, count_time="start"
+        )
+
         src_photos = Files(config.src_directory).list_decoded_photos(
             config.timezone
         )
@@ -265,6 +296,10 @@ def run(
                 key = "passed" if result_xmp else "failed"
 
                 result_dict[key].append(f"{src_p.new_file}.xmp")
+
+        result_dict = __count_images(
+            dict=result_dict, config=config, status=status, count_time="end"
+        )
 
         status.update(f"[bold]Create result file [yellow]{result_file.name}[/]")
 
