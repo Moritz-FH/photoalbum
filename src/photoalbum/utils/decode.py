@@ -53,6 +53,11 @@ class Decode:
                 format_name = DateTimeFormatName.compact_date
 
             elif re.search(
+                DateTimeFormatPattern.iso_hyphen_dot_timestamp, self.file_name
+            ):
+                format_name = DateTimeFormatName.iso_hyphen_dot_timestamp
+
+            elif re.search(
                 DateTimeFormatPattern.iso_hyphen_timestamp, self.file_name
             ):
                 format_name = DateTimeFormatName.iso_hyphen_timestamp

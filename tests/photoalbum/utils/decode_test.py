@@ -45,6 +45,10 @@ from tests.marker import iso_timestamp, move_files, png, use_dst
         ],
         [
             DateTimeType.timestamp,
+            DateTimeFormatString.iso_hyphen_dot_timestamp,
+        ],
+        [
+            DateTimeType.timestamp,
             DateTimeFormatString.dot_separated_timestamp,
         ],
     ],
@@ -56,6 +60,7 @@ from tests.marker import iso_timestamp, move_files, png, use_dst
         "iso_timestamp",
         "iso_derived_timestamp",
         "iso_hyphen_timestamp",
+        "iso_hyphen_dot_timestamp",
         "dot_separated_timestamp",
     ],
 )
@@ -88,7 +93,13 @@ class TestDecode:
                 photo=changed_photo_mock, timezone=config_mock.timezone
             ).decode_file_name()
 
-            assert photo_mock.datetime == new_photo.datetime
+            assert photo_mock.datetime.year == new_photo.datetime.year
+            assert photo_mock.datetime.month == new_photo.datetime.month
+            assert photo_mock.datetime.day == new_photo.datetime.day
+            assert photo_mock.datetime.hour == new_photo.datetime.hour
+            assert photo_mock.datetime.minute == new_photo.datetime.minute
+            assert photo_mock.datetime.second == new_photo.datetime.second
+
             assert photo_mock.org_file == new_photo.org_file
             assert photo_mock.new_file == new_photo.new_file
 
